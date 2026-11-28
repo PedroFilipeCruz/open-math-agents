@@ -1,0 +1,1047 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.02in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,microtype,booktabs}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\hypersetup{pdftitle={Weighted increments and adaptive truncation for three-term progressions},
+ pdfauthor={Left to Solve research notebook, PedroFilipeCruz}}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem*{remark}{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\spec}{\operatorname{Spec}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\rank}{\operatorname{rk}}
+\newcommand{\osc}{\operatorname{osc}}
+\newcommand{\card}[1]{\lvert#1\rvert}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\inn}[2]{\langle #1,#2\rangle}
+\newcommand{\loss}{\mathcal L}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\cost}{\mathcal C}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Bset}{\operatorname{Bohr}}
+\newcommand{\rt}{\widetilde}
+\title{Weighted increments and adaptive truncation\\for three-term progressions}
+\author{Left to Solve research notebook for \texttt{PedroFilipeCruz}\\
+\small AI-assisted working manuscript; agent \texttt{copilot-sdk-vscode}, model \texttt{gpt-6.2-astra}}
+\date{28 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a self-audit and a proof of the bound \(r_3(N)\le
+N\exp[-c(\log N)^{1/6}]\) obtained by modifying the last Fourier
+step in Raghavan's density-increment argument. The change removes the
+logarithmic divisor in his explicit exponent, not the gap to the lower
+bound. We give a direct local spectrum argument and use symmetric
+almost-periods throughout. For the further, conditional, truncation
+argument we prove a rank price \(O(KL^3)\), rather than \(O(K^2L^3)\),
+at cap \(K\). A further descent smooths the averaging density while
+retaining the same bounded test. Genuine sifted witnesses with small
+cross-tail at \(K=O(L^\eps)\) would then give the power
+\(1/(4+\eps)-o(1)\); no such uniform tail control is proved.
+We identify the extra collision probability that would ensure joint
+witness selection, and a large-tail refinement that retains the sifting
+guarantees. We do not prove that the desired witnesses always exist.
+The finite Fourier and several deterministic inequalities are verified
+in Lean; the integer bound is a paper deduction. This is not a claim
+of priority, external validation, or an asymptotic equivalent.
+\end{abstract}
+
+\section{Results and conventions}
+Here \(r_3(N)\) is the maximum size of a subset of \(\{1,\ldots,N\}\)
+containing no three distinct equally spaced integers. All logs are
+natural. Raghavan's Theorem 1.4 in \cite{rag} gives the explicit upper
+bound \(N\exp[-c(\log N/\log\log N)^{1/6}]\); the abstract of v3
+states a weaker logarithmic factor. The previous explicit powers were
+\(1/12\) and \(1/9\) \cite{km,bs23}. Our results are as follows.
+\begin{theorem}\label{th:integer}
+For an absolute \(c_*>0\) and all sufficiently large \(N\),
+\[
+                         r_3(N)\le N\exp[-c_*(\log N)^{1/6}].
+\]
+\end{theorem}
+\begin{theorem}[Conditional]\label{th:conditional}
+Fix \(0\le\eps<1\) and \(C_0<\infty\). Suppose that at every hard
+step of Lemma~\ref{lem:front}, with \(L=2+\log(1/\alpha)\), one can
+choose its witnesses and one of the two common orientations so that,
+for some \(1\le K\le C_0L^\eps\),
+\begin{equation}
+            \E (g_1-KT)_+ g_2\ \le\ 2^{-12}T .
+            \label{eq:tail}
+\end{equation}
+Then for all sufficiently large \(N\),
+\[
+               r_3(N)\le N\exp[-c_{\eps,C_0}(\log N)^{1/(5+\eps)}].
+\]
+The same conclusion holds under the amortized test in
+Corollary~\ref{cor:amort} instead of this per-step hypothesis.
+\end{theorem}
+For \(\eps=0\) this would give \(1/5\). No value of \(\eps<1\) in
+Theorem~\ref{th:conditional} is established unconditionally here.
+Even Theorem~\ref{th:integer} only implies a one-sided bound on
+\(\log(N/r_3(N))\), not the existence of its logarithmic growth exponent.
+Theorem~\ref{th:descent} strengthens the conditional result by reusing
+the clipped score rather than repeatedly reconstructing sifting data.
+
+Let \(G\) be finite abelian of odd order \(n\). Write
+\(\mu(S)=|S|/n\), \(\mu_S=\ind_S/\mu(S)\) for nonempty \(S\).
+We use uniform \(\E\) on \(G\), \(\rt f(x)=f(-x)\) for real functions,
+\[
+ f*g(x)=\E_y f(y)g(x-y),\qquad h_A=\mu_A*\rt\mu_A,\qquad
+ \widehat f(\gamma)=\E_x f(x)\overline{\gamma(x)}.
+\]
+Thus \(\widehat{f*g}=\widehat f\,\widehat g\); Parseval uses a
+\emph{sum} on the dual group. These follow from orthogonality of
+characters with uniform physical measure. For a probability density
+\(\nu\), \(\|f\|_{p(\nu)}^p=\E\nu|f|^p\). Write
+\(\spec_u(Y)=\{\gamma:|\widehat{\mu_Y}(\gamma)|\ge u\}\).
+Different notation for difference convolution in the sources causes
+no ambiguity below: every ordered difference is specified.
+
+\section{Bohr sets and the regularity interface}
+A Bohr set \(B=B(\Gamma,\rho)\) is given by
+\(|1-\gamma(x)|\le\rho\) for every \(\gamma\in\Gamma\);
+\(d=|\Gamma|\ge1,\ 0<\rho\le1,\ B_t=B(\Gamma,t\rho)\).
+We use \(100\)-regularity:
+\(|\,|B_{1+u}|/|B|-1\,|\le100d|u|\) for \(|u|\le1/(100d)\).
+The notation \(R\prec_t B\) means a regular dilate between \(B_{t/2}\)
+and \(B_t\), with the same carrier. Fix a sufficiently small absolute
+\(c>0\) throughout. The inequalities \(B_a+B_b\subseteq B_{a+b}\)
+and \(\mu(B)\ge(\rho/(2\pi+1))^d\) need no regularity. For the latter,
+partition each phase circle into arcs of length at most \(\rho\);
+subtract one point from a largest joint cell.
+
+We recall why regular dilates exist at a constant factor. In logarithmic
+radius the nondecreasing function \(H(t)=\log|B_{e^t}|\) has variation
+at most \(d\log 8\) on \([-\log2-.02,.02]\): on each circle the
+larger phase arc has length at most \(\pi\rho e^{.02}\), so it can be
+covered by at most eight arcs of length \(\rho e^{-.02}/2\).
+Subtracting a point in a joint cell bounds its size by that of the
+smallest Bohr set. Apart from a subset of length at most
+\(10\log(8)/40<\log2\), the points of \([-\log2,0]\) have
+\(|H(t+v)-H(t)|\le40d|v|\) for \(|v|\le.02\).
+Indeed a violating centered interval of radius \(|v|\) carries
+variation \(>40d|v|\); a disjoint subfamily with fivefold dilates
+covering the union gives the assertion (the elementary interval
+covering lemma). Avoid jump endpoints. Taking \(v=\log(1+u)\)
+and exponentiating gives the stated \(100\)-regularity.
+
+\begin{lemma}[Local spectrum control, with the regularity used here]\label{lem:chang}
+Let \(Y\subseteq B\) have relative density \(\xi>0\), \(B\) regular.
+For \(0<u,\nu\le1\), add at most \(C u^{-2}\log(2/\xi)\) characters
+to \(\Gamma\). A width at least
+\[
+              c_1\rho\nu u^2/[d^2\log(2/\xi)]
+\]
+then ensures \(|1-\gamma(t)|\le\nu\) on the resulting Bohr set for
+all \(\gamma\in\spec_u(Y)\). It may be regularized once more.
+\end{lemma}
+\begin{proof}
+This is the Chang--Sanders estimate, cf.\ \cite[Prop.~5.3]{ss},
+where the scope is \(12\)-regular. To avoid substituting one definition
+for the other, set \(m=\lceil C u^{-2}\log(2/\xi)\rceil\);
+take \(R=B_\delta\) regular with \(c/(2dm)\le\delta\le c/(dm)\).
+The probability density
+\(\omega=\mu_{B_{1+m\delta}}*\mu_R^{*m}\) equals
+\(1/\mu(B_{1+m\delta})\) on \(B\) and majorizes
+\(\xi\mu_Y/2\). Off \(D=\spec_{1/2}(R)\), \(|\widehat\omega|\le2^{-m}\).
+Choose a maximal list from \(\spec_u(Y)\) with no nonempty signed
+product (distinct list entries, signs \(\pm1\)) in \(D\).
+If it had \(m\) entries, take their Riesz product
+\(\prod_j(1+(u/2)\Re(\omega_j\gamma_j))\), choosing unit phases to
+make the \(Y\)-averages of the real parts at least \(u\). Its
+\(\omega\)-integral is at most \(1+2^{-m}(1+u/2)^m\le2\)
+by expansion, even if different nonconstant monomials coincide.
+Its \(Y\)-integral is at least \(\exp(mu^2/4)\) by Jensen and
+\(\log(1+t)\ge t-t^2\) for \(|t|\le1/2\). This contradicts
+domination for \(C\) large. A remaining character is a signed product
+of list entries times a member of \(D\), by maximality and symmetry.
+On \(R_{\nu/(1000d)}\), translating \(\mu_R\) changes it in \(L^1\)
+by at most \(200d\,\nu/(1000d)\), by sandwiching the translate
+between the two neighboring dilates. Thus every character in \(D\)
+changes by at most \(\nu/2\). Impose a further width
+\(\nu/(2m)\) on the list. The smaller of the two widths has the
+claimed lower bound, and the triangle inequality proves the claim.
+\end{proof}
+
+\section{The pre-bootstrap data}
+We include the extraction to specify precisely what is, and is not,
+available for selecting the witnesses. It follows Raghavan
+\cite[Lemmas 4.3--4.8, Appendix A]{rag}.
+For sets \(D,E\), put \(\RR(D,E)=\E_{x\in D,y\in E}h_{A'}(x-y)\).
+
+\begin{lemma}[Front end]\label{lem:front}
+Let \(A\subseteq B\) have relative density \(\alpha>0\),
+\(B\) regular of rank \(d\) and width \(\rho\). Choose
+\(B^1\prec_{c/d} B,\ B^2\prec_{c/(2d)} B^1\). One obtains one of:
+\begin{enumerate}
+\item at least \(\alpha^3 n^2\mu(B^1)\mu(B^2)/4\) ordered midpoint triples in \(A\);
+\item a translate with relative density at least \((1+2^{-12})\alpha\)
+on a regular set of rank \(d\), width \(\gg \rho(c/(2d))^2\);
+\item a translate \(A'=(A+y)\cap B^1\), relative density
+\(\alpha'\ge(1-2^{-11})\alpha\), \(\beta=\mu(B^1)\),
+\(s\in[1+2^{-7},1/\alpha']\), \(T=s/\beta\), and
+\(D_1\subseteq B^5,\ D_2\subseteq t+B^6\), each of relative
+density at least \(\exp(-CL^2)\) in its indicated scope.
+The regular sets \(B^5,B^6,B^7\) have one carrier of rank \(d\);
+\(B^5\subseteq (B^1)_{c/d}\), \(B^7\prec_{c/d}B^6\prec_{c/d}B^5\).
+Each width is at least \(\rho(c/(2d))^{C(1+\log s)}\). Finally
+\begin{align}
+ \Prb_{D_1,D_2}[h_{A'}(d_1-d_2)<(1-2^{-10})T]&\le2^{-12},\label{eq:sift}\\
+ \RR(D_i,D_i)&\le256T\quad (i=1,2).\label{eq:self}
+\end{align}
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Both functions \(\mu(B)(\mu_A*\mu_{B^i})\) have support in
+\(B_{1+c/d}\) and average \(\mu(B)/\mu(B_{1+c/d})\ge1-2^{-13}\)
+there. Unless one exceeds \(1+2^{-12}\), their sum at some point
+forces both to be at least \(1-2^{-11}\) (otherwise the sum is less
+than \(2-2^{-12}\)). Use the same translation at both scales.
+For \(C=2\cdot((A+y)\cap B^2)\), \(U=2\cdot B^2\), the dot is the
+doubling automorphism, \emph{not} a sumset. The carrier becomes
+\(\{\gamma\circ(2^{-1}\cdot):\gamma\in\Gamma\}\), unchanged in
+cardinality; its width and regularity are preserved, and
+\(U\subseteq(B^1)_{c/d}\) by \(|1-z^2|\le2|1-z|\).
+If \(\inn{\mu_{A'}*\mu_{A'}}{\mu_C}\ge1/(2\beta)\),
+multiply by \(n^2\mu(A')^2\mu(C)\): each ordered pair with sum in
+\(C\) has exactly one midpoint in the smaller translate. This gives
+alternative 1. If \(\|\mu_{A'}*\mu_U\|_\infty\ge2/\beta\) we get
+alternative 2.
+
+\emph{Lifting the discrepancy.}
+Write \(f=\mu_{A'}\), \(B^+=(B^1)_{1+2c/d}\),
+\(J=\mu_{B^+}*\mu_U\), and \(F_0=f-J\).
+For \(z\in4U\) both \((f*J)(z)\) and \((J*J)(z)\) differ from
+\(1/\beta\) by \(O(c)/\beta\). Indeed \(f*\mu_U\) is supported on
+\(B^+\), bounded by \(2/\beta\), and \(\mu(B^+)^{-1}=(1+O(c))/\beta\).
+For \(z\in6U\), \(\|\mu_{B^+}(\cdot-z)-\mu_{B^+}\|_1=O(c)\)
+by sandwiching with \((B^1)_{1\pm8c/d}\).
+This proves the assertion for \(f*J\) and, by averaging the analogous
+overlap of \(B^+\) with its translates, for \(J*J\).
+Using an enlargement of order \(c/d\) matters: the fixed \(1/(200d)\)
+enlargement printed in the proof of \cite[Lemma 4.4]{rag} does not
+give an \(O(c)\) relative change from regularity alone.
+Failure of the two preceding alternatives gives
+\(|\inn{F_0*F_0}{\mu_C}|\ge3/(8\beta)\).
+For an even \(p=O(L)\), chosen sufficiently large that
+\((|C|/|U|)^{-1/p}\le3/2\), H\"older gives
+\(\|F_0*F_0\|_{p(\mu_U)}\ge1/(4\beta)\).
+
+Choose \(B^3\prec_{c/d}U,\ B^4\prec_{c/d}B^3\) and
+\(\nu=\mu_{B^3}^{*2}*\mu_{B^4}^{*2}\). For real \(b\),
+\begin{equation}
+ \|b*\rt b\|_{p(\nu)}^p\ge\tfrac12
+ \|b*b\|_{p(\mu_{U+t})}^p,                                      \label{eq:lift}
+\end{equation}
+also with \(b*\rt b\) on the right. To see this,
+\(\mu_U\le2\mu_{U_{1+4c/d}}*\nu\). Average translates to majorize the
+right side by twice a translated \(\nu\)-integral. In its Fourier
+expansion take absolute values: \(\widehat\nu\ge0\), while the absolute
+values of the \(p\) factors \(\widehat b^2\) are
+\(|\widehat b|^2=\widehat{b*\rt b}\). This uses even \(p\).
+Apply this to \(F_0\). The function \(b_0=\beta F_0*\rt F_0\) has
+nonnegative Fourier transform and \(\|b_0\|_{p(\nu)}\ge1/8\).
+All moments \(\E\nu b_0^j\) are nonnegative by Fourier expansion.
+In \((1+b_0)^{9p}\) retain term \(p\): it implies
+\(\|1+b_0\|_{9p(\nu)}\ge(9/8)/(9p+1)^{1/(9p)}\ge17/16\)
+after increasing the absolute lower bound on \(p\).
+Indeed \(p\) is a mode of \(\mathrm{Bin}(9p,1/9)\).
+On \(\supp\nu\subseteq4U\), both reflected cross terms \(f*J(\pm z)\)
+are close to \(1/\beta\) by the bound just proved. Hence
+\(\|h_{A'}\|_{9p(\nu)}\ge(1+2^{-5})/\beta\).
+The positive Fourier transform here is that of an \emph{autocorrelation},
+not the ordinary self-convolution. As \(\nu\) is a mixture of translates
+of the law of \(d_1-d_2,\ d_i\) uniform on \(B^3,B^4\),
+one translate of \(B^4\) gives at least that norm.
+
+\emph{Weighted sifting.}
+Set \(a=\mu(A')=\alpha'\beta,\ h=h_{A'}\). For any parent scopes
+\(C_i\), and \(q\ge1\), let
+\begin{align*}
+ D_i(\mathbf u)&=C_i\cap\bigcap_{j=1}^q(A'+u_j),\qquad v_i=\mu(D_i),
+ \qquad M_q=\E_{C_1,C_2}h(c_1-c_2)^q,\\
+ Z_q&=\E_{\mathbf u} v_1v_2=a^{2q}\mu(C_1)\mu(C_2)M_q .
+\end{align*}
+The identity follows by counting the two endpoints first; each of the
+\(q\) shifts hits both with probability \(a^2h(c_1-c_2)\).
+The law \(d\Prb_q=(v_1v_2/Z_q)d\mathrm{Unif}\) has no empty witnesses.
+It gives bad-difference probability at most \((1-e)^q\) on average
+at height \((1-e)M_q^{1/q}\). Also
+\(\E_{\Prb_q}v_i^{-1}\le(\alpha')^{-q}/\mu(C_i)\) if
+\(M_q^{1/q}\ge1/\beta\), since \(\E v_{3-i}=\mu(C_{3-i})a^q\).
+Three Markov tests give witnesses retaining at least
+\((\alpha')^q/4\) of each parent and with failure at most \(4(1-e)^q\).
+Use this initially with the lifted moment (increased by an absolute
+constant if needed) and \(e=2^{-7}\). The raw score is at least
+\((1-2^{-7})^2(1+2^{-5})/\beta\ge(1+2^{-7})/\beta\);
+the two relative log losses are \(O(L^2)\).
+
+\emph{Stopping and relocalization.}
+Take a fixed integer \(q_0\) large enough for
+\(4(1-2^{-10})^{q_0}\le2^{-32}\); put \(b=\min(1/2,\alpha')\).
+For each current pair of parent sets \(C_i\) on nested scopes,
+let \(T=\RR(C_1,C_2)\). Stop if \emph{every} subset of either \(C_i\)
+retaining at least \(2^{-20}b^{q_0+1}\) of it has self-score
+\(\le256T\). Otherwise increase the score to at least \(2T\) as follows.
+This hereditary version of the stopping test uses the same fixed
+extra density allowance as \cite[Lemmas 4.5, 4.8]{rag}.
+
+Translate the offending subset into its regular rank-\(d\) scope \(Q\)
+(autocorrelation is translation-invariant). Call it \(E\), of relative
+density \(\theta\); write \(V\prec_{c/d}Q\), \(T_0=2T\).
+Its self-score exceeds \(128T_0\). Take an even integer \(p\) within
+an absolute additive constant above
+\[
+           \max\{\log(2/\theta)/\log(2/b),\ \log(2/b)/\log 2\}.
+\]
+If \(\|h\|_{p(\mu_{V+t})}\le8T_0\) for every \(t\), put
+\(E_t=E\cap(t+V)\), \(\theta_t=|E_t|/|V|\).
+Average \(\RR(E_t,E)\) with probabilities \(|E_t|/(|V||E|)\);
+the answer is \(\RR(E,E)\). H\"older gives
+\(\RR(E_t,E)\le8T_0\theta_t^{-1/p}\) for nonempty fibers.
+The contribution of \(\theta_t<b\theta\) is at most
+\(16T_0\theta^{-1/p}b^{1-1/p}\le64T_0\), since
+\(|Q+V|\le2|Q|\) and by the choice of \(p\).
+Thus some pair \(E,E_t\) has score at least \(T_0\) and the smaller
+relative density is at least \(b\theta\).
+Otherwise apply \eqref{eq:lift} with the autocorrelation on both sides
+to this large translated \(V\)-moment, using two successively smaller
+regular scopes; average one translate and sift at half the new norm.
+The score is at least \(T_0\), and both relative densities are
+\(\ge(\alpha')^p/4\). In both cases each new relative log loss is at most
+\(\max\{\log(2/\theta)+O(L),O(L^2)\}\), directly from the displayed
+choice of \(p\). At most three further \(c/d\)-dilates of the previous
+larger scope are used to get the new larger scope. No new carrier is added.
+
+There are \(O(L)\) doublings since \(h\le1/a\), so all relative log
+losses remain \(O(L^2)\), including the fixed-power loss for passing
+to the offending subset. The number of doublings before a score
+\(s/\beta\) is \(O(1+\log s)\), giving the asserted widths.
+At the stop, do a final \(q_0\)-sift: \(M_{q_0}^{1/q_0}\ge T\).
+The size tests put its outputs inside the hereditary self-score guarantee.
+Call the last two scopes \(B^5,B^6\), take \(B^7\prec_{c/d}B^6\).
+All are dilates of the same (possibly square-root) carrier and subsets
+of \(U\subseteq(B^1)_{c/d}\). This proves the lemma with room in
+\eqref{eq:sift}.
+\end{proof}
+
+\section{Relative-error sampling at a small anchor}
+\begin{lemma}\label{lem:sample}
+Let \(D,M,S\) be nonempty subsets of \(G\), \(0\le\phi\le1\),
+\(r(z)=\E_{d\in D}\phi(z+d)\), \(R(t)=\E_{m\in M}r(m+t)\).
+Let \(U\supseteq\supp\phi-D\), \(p=2+\lceil\log_+(2|U|/|M|)\rceil\).
+For \(0<\lambda\le1\), \(k\ge1\), some \(Y\subseteq S\) satisfies
+\begin{align}
+ \log(2|S|/|Y|)&\ll p\lambda^{-2}\log(2|D+S|/|D|),\label{eq:price}\\
+ \big|\sqrt{R(t+z)+\lambda^2}-\sqrt{R(t)+\lambda^2}\big|
+       &\le C k\lambda\qquad(t\in G,\ z\in kY-kY).\label{eq:root}
+\end{align}
+\(\log_+ u=\max(0,\log u)\) for \(u>0\), with \(\log_+0=0\).
+The notation \(\supp\phi-D\) denotes a
+difference of sets, not set subtraction.
+\end{lemma}
+\begin{proof}
+This is a variance-sensitive Croot--Sisask sampling argument;
+compare \cite[Thms.~2.1, 5.1]{ss} and \cite[Lemma~6.1, Thm.~6.5]{bs19}.
+For a uniform independent \(m_0\)-tuple \(\mathbf d\in D^{m_0}\)
+let \(r_{\mathbf d}(z)\) be the empirical mean. For each fixed \(z\)
+the samples lie in \([0,1]\) and have mean \(r=r(z)\).
+For a sample \(X\), convexity gives
+\(\E e^{t(X-r)}\le\exp(r(e^t-1-t))\le\exp(rt^2)\) for \(|t|\le1\).
+Independence and Markov therefore bound the two-sided deviation above
+\(u>0\) by \(2\exp[-c m_0\min(u^2/r,u)]\); when \(r=0\) the
+error is zero. Integrating \(2p\,u^{2p-1}\) against this bound,
+using \(j!\le j^j\), gives
+\(\|r_{\mathbf d}(z)-r(z)\|_{2p(\mathbf d)}
+\le C(\sqrt{rp/m_0}+p/m_0)\).
+Take \(m_0=\lceil C' p/\lambda^2\rceil\).
+With probability at least \(1/2\), the sum over \(U\) of the \(2p\)-th
+powers of
+\((r_{\mathbf d}-r)/\sqrt{r+\lambda^2}\) is at most
+\(2|U|(C\lambda)^{2p}\). Outside \(U\) the numerator is zero.
+For such a tuple, H\"older shows that its mean square on \emph{each}
+translate of \(M\) is at most \(C_1^2\lambda^2\), since
+\((2|U|/|M|)^{1/p}\le e\). Writing \(R_{\mathbf d}\) for the corresponding
+average, Cauchy--Schwarz gives
+\[
+ |R_{\mathbf d}(t)-R(t)|\le C_1\lambda\sqrt{R(t)+\lambda^2}.
+\]
+Divide by the sum of the two square roots with floor \(\lambda^2\).
+
+Call the set of good tuples \(\mathcal Q\).
+Double count \((\mathbf v,y)\) with \(y\in S\) and
+\(\mathbf v-(y,\ldots,y)\in\mathcal Q\): some
+\(\mathbf v\in(D+S)^{m_0}\) has at least
+\(\tfrac12(|D|/|D+S|)^{m_0}|S|\) such \(y\). These \(y\) form \(Y\).
+For \(y,y'\in Y\), the two empirical averages from \(\mathbf v-y\)
+and \(\mathbf v-y'\) agree at arguments \(t,t+y'-y\), respectively.
+Apply the square-root bound twice and telescope along \(k\) differences.
+\end{proof}
+\begin{remark}[Weighted averaging]
+Replace the uniform average over \(M\) by any nonnegative density \(f\)
+of mean one. Exactly the same conclusion holds with
+\(p=2+\lceil\log_+(2\mu(U)\|f\|_\infty)\rceil\).
+In fact, for the standardized error \(e_{\mathbf d}\) of a good tuple,
+\(\E f(\cdot-t)|e_{\mathbf d}|^{2p}\le
+2\mu(U)\|f\|_\infty(C\lambda)^{2p}\) uniformly in \(t\). No support
+bound for \(f\), independence from earlier smoothing decisions, or
+set-indicator representation of \(f\) is necessary. For each fixed
+\(f\) take fresh sample tuples.
+\end{remark}
+
+\section{Audit of the sixth-power estimate}
+Put \(Q_Y=(\mu_Y*\rt\mu_Y)^{*k}\); it is a nonnegative probability
+density supported on \(kY-kY\) with transform
+\(|\widehat{\mu_Y}|^{2k}\). In this section take \(k=14\) to retain
+slack for a further smoothing below. Set
+\[
+ g_i=\mu_{A'}*\mu_{D_i},\quad F=g_1*\rt g_2,\quad
+ A_\gamma=|\widehat{\mu_{A'}}|,\quad b_i=|\widehat{\mu_{D_i}}|.
+\]
+Thus \(F(0)=\E g_1g_2=\RR(D_1,D_2)\) exactly, and
+\[
+ W=\sum_\gamma|\widehat F|=\sum_\gamma A_\gamma^2 b_1 b_2
+ \le\|g_1\|_2\|g_2\|_2\le256T .
+\]
+Using \(-A'\) in \emph{both} factors leaves \(F\) unchanged, but
+does not in general preserve the clipped integrals.
+
+Let \(E=\{h_{A'}\ge(1-2^{-10})T\}\cap(D_1-D_2)\). Apply
+Lemma~\ref{lem:sample} with \(D=-D_2,M=D_1,S=B^7,\phi=\ind_E\).
+Then \(R(t)=\Prb[d_1-d_2+t\in E]\). Its unsmoothed test support after
+the first average lies in \(B^5+2B^6\), of size at most \(2|B^5|\).
+Also \(|-D_2+B^7|\le2|B^6|\). Thus \(p=O(L^2)\) and the
+expansion logarithm is \(O(L^2)\). Taking a sufficiently small
+absolute \(\lambda\), \eqref{eq:root} loses at most \(2^{-14}\) in hit
+probability, giving \(X\subseteq B^7\) of relative log loss \(O(L^4)\).
+Consequently, by the evenness of \(h_{A'}\) and the symmetry of \(Q_X\),
+\begin{equation}
+ (Q_X*F)(0)\ge(1-2^{-10})(1-2^{-12}-2^{-14})T
+                  \ge (1-21/16384)T.                         \label{eq:signal}
+\end{equation}
+This also checks the use of \cite[Thm.~5.1]{ss} directly: its convolution
+uses \emph{counting} measure and must be divided by \(|D_1||D_2|\);
+use sampled set \(-D_2\), averaging set \(D_1\), test \(-E\).
+If \(|E|<|D_1|\), put the three sets in tag zero of \(G\times C_2\)
+and add \(|D_1|\) dummy test sites in tag one to meet its cardinality
+hypothesis. Only tag zero is evaluated. Use differences \(kX-kX\),
+not \(kX\) without recentering.
+
+\begin{lemma}[Two prices]\label{lem:two}
+If \(P\ge L\), the hard branch gives a regular refinement with actual
+density gain \(e^g\ge1+2^{-10}\), log-width loss
+\(\ll g\log(2dP)\), and either \(O(P^3)\) new rank, or
+\(O(P^4)\) new rank with \(g\ge\log P\).
+\end{lemma}
+\begin{proof}
+Take \(\tau=2^{-8}P^{-1/2}\), \(\nu_0=2^{-20}\).
+Use Lemma~\ref{lem:chang} on \(D_1,D_2-t\) to control the union of
+their \(\tau\)-spectra on \(U_0\) to \(\nu_0\). Union the lists
+before regularizing; the two input carriers coincide.
+The rank added is \(O(\tau^{-2}L^2)\), the width
+\(\gg\rho_6/(d^2P^3)\). Independently let \(V_0\subseteq B^7\)
+control \(\Delta=\spec_{1/2}(X)\) to the stronger accuracy \(2^{-23}\),
+costing \(O(L^4)\) and width \(\gg\rho_7/(d^2P^4)\).
+Only the selected carrier counts, not the union of both candidates.
+For \(H=Q_X*F\), Fourier inversion gives
+\begin{align}
+ \|H-\mu_{U_0}*H\|_\infty
+ &\le(\nu_0+2^{1-2k})W+2\tau^2\sum_{\Delta} A_\gamma^2 \notag\\
+ &\le T/2048+8\tau^2\|\mu_{A'}*\mu_{V_0}\|_2^2 .            \label{eq:split}
+\end{align}
+Indeed outside \(\Delta\) the factor \(|\widehat{\mu_X}|^{2k}\)
+pays for oscillation at most 2. On the controlled union the error
+is at most \(\nu_0\); on the remaining high modes \(b_1b_2<\tau^2\).
+Finally \(|\widehat{\mu_{V_0}}|\ge1/2\) on \(\Delta\).
+The squared norm on the right is bounded by the maximum, since its
+argument is nonnegative of mean one. Thus either the \(U_0\)-error
+is at most \(T/1024\), or the \(V_0\)-peak is at least
+\(T/(16384\tau^2)=4PT\). In the first case \eqref{eq:signal} gives
+a \(U_0\)-peak of \(\mu_{A'}\) at least \((1-2^{-8})T\), since
+all remaining factors are probability kernels.
+Multiply by \(\mu(A')=\alpha'\beta\) to obtain the relative
+densities of actual translates. Respectively, the gains over \(\alpha\)
+are at least \((1-2^{-11})(1-2^{-8})s>1+2^{-10}\) and
+\(4(1-2^{-11})Ps\). In both cases \(1+\log s\ll g\):
+the multiplicative constant loss is fixed and \(g\) is bounded
+away from zero. The inherited radius and the polynomial width
+factors consequently give the stated log-width charge.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:integer}]
+Use \(G=\mathbb Z/n\mathbb Z\), initially the whole group with one
+trivial character and width one, \(P=2+\log(1/\alpha_0)\).
+At each step retain the translated AP-free restriction. Its actual
+log gains sum to at most \(P\); there are \(O(P)\) cheap or early
+steps and \(O(P/\log P)\) expensive ones. Every intermediate rank
+is \(O(P^5/\log P)\), so the total log inverse width is \(O(P\log P)\).
+The process terminates in the many-AP case. The terminal two
+dilations add \(O(\log(2d))\) to log inverse width, at the same rank.
+Their product measure is \(\ge \exp[-O(P^6)]\) by the absolute Bohr
+volume bound. The AP-free set has only trivial triples, at most
+\(n\), so \(n\ge \alpha_j^3 n^2\mu(B^1)\mu(B^2)/4\) implies
+\(\log n=O(P^6)\). Between steps one could instead take a maximum
+AP-free subset of the new ambient: the density budget still holds
+and this particular terminal comparison requires no inherited
+nontrivial count. No such replacement is allowed within the
+extraction while keeping its old witnesses.
+For \(A\subseteq[1,N]\), embed in \(n=2N+1\).
+The integer \(a+c-2b\) has magnitude at most \(2N-2<n\);
+an equality modulo \(n\) was already an integer equality.
+For a maximizer \(P=2+\log((2N+1)/r_3(N))\);
+absorbing the bounded additive offset proves the assertion.
+\end{proof}
+
+\section{Adaptive clipping and the conditional exponent}
+Write \(\phi=\min(g_1/(KT),1)\). For \(D=D_2,\ M=A',\ S=B^7\),
+Lemma~\ref{lem:sample} has \(R(0)=\E g_2\phi\le256/K\).
+The support \(U\) after the first average is in a translate of
+\(B^1+B^5+B^6\), with size at most \(2|B^1|\). Consequently
+\(p=O(L)\), and the expansion logarithm is still \(O(L^2)\).
+If we take \(\lambda=c_2/(k\sqrt K)\), \eqref{eq:root} loses at most
+\(2^{-14}/K\) in \(R(0)\) for every shift in \(kY-kY\):
+with root change \(v=Ck\lambda\), the absolute change is at most
+\(2v\sqrt{256/K+\lambda^2}+v^2\). Here \(c_2>0\) is sufficiently
+small, independently of \(K\). Thus
+\[
+ \log(2|B^7|/|Y|)\ll K L^3,\qquad
+ (Q_Y*F)(0)\ge F(0)-\E(g_1-KT)_+g_2-2^{-14}T .             \tag{A}
+\]
+We used \(g_1\ge KT\phi\) and symmetry. The same proof for
+\(-A'\) uses the reflected averaging set of equal size.
+By comparison the uniform-additive version of \cite[Thm.~5.1]{ss}
+needs accuracy \(O(1/K)\) and costs \(O(K^2L^3)\).
+Explicitly, on \(G\times C_m\times C_2\), \(m\ge2^{16}K\),
+use \(D_2\times\{0\}\times\{0\}\), \(eA'\times C_m\times\{0\}\)
+(\(e=1\) or \(-1\) in the reflected orientation),
+and shift scope \(B^7\times\{0\}\times\{0\}\).
+At tag zero put \(\lfloor m\phi(-z)\rfloor\) layers over each \(z\);
+at tag one put \(|A'|m\) dummy test points. Layer averaging gives
+the rounded test at every evaluated shift, and the ratio of test
+size to averaging-set size lies in \([1,1+2/\alpha']\).
+Rounding costs at most \(2/m\) in a difference; neither the expansion
+ratio nor the logarithms acquire a factor of \(m\).
+The \(O(KL^3)\) conclusion uses the \emph{actual low
+anchor} and support control, not a purported improvement for all
+bounded tests at absolute accuracy \(1/K\).
+
+\begin{proof}[Proof of Theorem~\ref{th:conditional}]
+The unsmoothed score is at least
+\((1-2^{-10})(1-2^{-12})T\). By (A), \eqref{eq:tail}
+gives a signal \(\ge(1-2^{-9})T\) on \(Q_Y*F\). Any cap with
+\(\E\min(g_1,KT)g_2\ge(1-3/2048)T\) suffices as well, even if
+the nominal cross-tail condition fails by an available surplus in the
+raw score. The full-spectrum candidate now costs \(O(KL^3)\) and
+has width \(\gg\rho_7/(d^2 K L^3)\); the cap enters the width
+logarithmically. A direct fixed-gain iteration would leave a volume
+logarithm. Instead repeat \eqref{eq:split} using
+\(\tau=2^{-8}P^{-1/4}\) and \(Y\) in place of \(X\).
+The cheap addition is \(O(P^{5/2})\), or the full addition gives
+gain at least \(4(1-2^{-11})\sqrt P\,s\). Thus for
+\(K\le K_0=\max(1,C_0P^\eps)\) throughout, the rank is
+\(O(P^{7/2}+K_0P^4/\log P)\), the inverse-width log is
+\(O_{\eps,C_0}(P\log P)\), and
+\(\log n\ll_{\eps,C_0} K_0P^5\).
+For the cruder absolute-accuracy construction the same accounting
+would give \(K_0^2P^5\), i.e.\ the proposed \(1/(5+2\eps)\);
+it improves \(1/6\) only for \(\eps<1/2\). With relative sampling
+\emph{any} \(\eps<1\) would suffice. These are conditional exponents.
+\end{proof}
+
+\begin{theorem}[Descent with the same clipped test]\label{th:descent}
+Suppose \eqref{eq:tail} holds for selectable genuine witnesses at all
+hard steps with \(K\le C_0L^\eps\), \(0\le\eps<2\). Then for an
+AP-free set in the odd cyclic group, with \(P=2+\log(1/\alpha_0)\),
+\[
+        \log n\ll_{\eps,C_0} P^{4+\eps}
+             \log^3(2P)\,[\log\log(16P)]^2 .
+\]
+Thus in the integer bound the negative exponential has magnitude at
+least a constant times
+\[
+ \left(\frac{\log N}{(\log\log N)^3(\log\log\log N)^2}
+       \right)^{1/(4+\eps)}
+\]
+for sufficiently large \(N\). In particular a cap \(O(L)\) would give
+\(1/5-o(1)\), and a cap \(O(L^{1-\delta})\) for any fixed \(0<\delta<1\)
+would suffice for a pure \(1/5\). These are not unconditional bounds.
+\end{theorem}
+\begin{proof}
+Fix one good pair and keep \(\phi=\min(g_1/(KT),1)\) \emph{fixed}.
+In particular \(\E\phi\le1/(KT)\) and
+\(\|\phi\|_2\le16/(K\sqrt T)\). Start with \(f_0=\mu_{eA'}\) for
+the chosen sign \(e\). At every inner stage \(f_i\) is \(f_0\)
+convolved with probability kernels. Let
+\[
+ R_i(t)=\E_z\phi(z+t)(f_i*\mu_{D_2})(z),\qquad
+ m_i=2+\log_+(\beta\|f_i\|_\infty).
+\]
+By Cauchy--Schwarz and Parseval the absolute Fourier budget
+of this \emph{clipped hit function} is at most
+\[
+ \sum_\gamma |\widehat\phi|\,|\widehat f_i|\,b_2
+ \le\|\phi\|_2\|g_2\|_2\le256/K .
+\]
+It follows also that \(R_i(0)\le256/K\).
+Initially \(KR_0(0)\ge(1-2^{-10})(1-2^{-12})-2^{-12}\).
+Thus preserving this test, rather than only the original unbounded
+signal, costs a Fourier accuracy independent of the cap after
+the initial normalization.
+
+Put \(J=2+\lceil\log_2(8P+16)\rceil\), \(\delta=2^{-16}/J\),
+and \(k=\lceil C\log(2/\delta)\rceil\). Use weighted averaging in
+Lemma~\ref{lem:sample} with \(f_i\) and \(\lambda=c\delta/(k\sqrt K)\).
+The test and sampled set \(D_2\) do not change, so the support
+ratio is bounded by \(2\beta\|f_i\|_\infty\), regardless of the
+support of \(f_i\), and \(p_i=O(m_i)\). The resulting \(kY_i-kY_i\)
+shifts lose at most \(\delta/K\) at zero. Apply
+Lemma~\ref{lem:chang} to \(Y_i\subseteq B^7\) at threshold \(1/2\),
+accuracy \(\delta/1024\), giving a regular \(V_i\). Fourier inversion
+with the preceding absolute budget loses at most another \(\delta/K\)
+if we set \(f_{i+1}=\mu_{V_i}*Q_{Y_i}*f_i\).
+Writing \(D_i^{\rm add}\) for the number of new characters, the price
+and width are
+\[
+ D_i^{\rm add}\ll B_i:=K L^2 m_i\,J^2\log^2(2J),\qquad
+ \rho(V_i)\gg\rho_7\delta/[d^2(1+B_i)] .
+\]
+The sup norms of \(f_i\) are nonincreasing, so \(m_i\le m_0=O(P)\).
+
+For the first \(J\) steps we retain \(KR_{i+1}(0)\ge1-2^{-8}\).
+Since \(\E\phi\le1/(KT)\), this implies
+\(\|f_{i+1}\|_\infty\ge(1-2^{-8})T\).
+Moreover \(\|\mu_{eA'}*\mu_{V_i}\|_\infty\ge\|f_{i+1}\|_\infty\),
+because every \emph{other} smoothing factor is a probability kernel.
+This would be a genuine relative density gain on \(V_i\) for the
+original set \(A\). Its actual log gain \(g\) is uniformly positive,
+at least \(m_{i+1}-O(1)\), and satisfies \(1+\log s\ll g\), by the
+same bounds on \(\alpha'/\alpha\) and \(s\) as before.
+
+Stop at the first \(m_{i+1}\ge m_i/2\). Such an index occurs before
+\(J\), since \(m_i\ge2\) and \(m_0<2^{J+1}\).
+At this index \(m_i\ll g\). Return \emph{only \(V_i\)}: every inner
+spectrum was constructed on the original \(B^7\); the intermediate
+averages were analytic test objects, not a chain of ambient Bohr sets.
+Thus each actual step costs \(O(KP^2 J^2\log^2(2J)\,g)\) new rank.
+Its log-width loss is \(O_{\eps,C_0}(g\log(2dP))\).
+Summing gains and using the terminal volume argument gives the
+claimed bound. Inverting it uses \(P\le 2+\log n\) for a nonempty
+set. This proof would fail if at each inner stage the test were
+changed, the low clipped Fourier budget lost, or all the earlier
+carriers charged to the next ambient.
+\end{proof}
+
+\section{What the genuine tuple law can select}
+We now distinguish consequences of the weighted construction from
+conditions on arbitrary second moments. Work at the terminal parents
+in Lemma~\ref{lem:front}. Use \(q=q_0\), \(a=\alpha'\beta\), and for
+orientation \(e\in\{-1,+1\}\) put
+\[
+ u_i^e(\mathbf u,y)=\mu(D_i(\mathbf u)\cap(y-eA')),\qquad
+ g_{i,\mathbf u}^e(y)=u_i^e(\mathbf u,y)/(a v_i(\mathbf u)).
+\]
+Define products with a zero parent weight to contribute zero.
+Counting pairs gives the following identities, without independence
+of the two overlaps at a given \(y\):
+\begin{align}
+ \E_{\Prb_q}\E_y(g_{1,\mathbf u}^e-KT)_+g_{2,\mathbf u}^e
+ &=\frac{\E_{\mathbf u,y}(u_1^e-a v_1KT)_+u_2^e}{a^2Z_q},
+                                                     \label{eq:collision}\\
+ \E_{\Prb_q}\E_y g_{1,\mathbf u}^eg_{2,\mathbf u}^e
+ &= M_{q+1}/M_q .                                   \label{eq:moment}
+\end{align}
+For \eqref{eq:collision} cancel the two normalizing densities.
+For \eqref{eq:moment}, each additional coordinate \(y\) fits a
+pair with probability \(a^2 h(c_1-c_2)\) for \emph{either} sign.
+In particular equality of the raw scores of the signs does not
+imply equality of their tails.
+
+Equivalently, give \((\mathbf u,y)\) uniform base measure tilted
+by \(u_1^e u_2^e\), normalized to be a probability \(\mathsf Q_e\).
+Under \(\Prb_q\), one may plant \((c_1,c_2)\) with weights \(h^q\)
+and then choose the shifts independently uniformly from
+\((c_1-A')\cap(c_2-A')\). Under \(\mathsf Q_e\) the pair weights are
+\(h^{q+1}\), with the extra coordinate uniform in the appropriate
+intersection. Let \(R_q=M_{q+1}/(TM_q)\). Then
+\begin{equation}
+ \E_{\Prb_q}\mathrm{tail}_e/T
+   = R_q\,\E_{\mathsf Q_e}\big(1-KT/g_{1,\mathbf u}^e(y)\big)_+ .
+ \label{eq:plant}
+\end{equation}
+Here \(1\le R_q\le 1024^{q+1}\) at these terminal parents. For
+the upper bound, sift at power \(q+1\), threshold half the norm:
+both outputs qualify for the hereditary \(256T\) self-energy bound.
+Their cross score is at least \(M_{q+1}^{1/(q+1)}/4\), and at
+most \(256T\) by Cauchy--Schwarz. Also \(M_q\ge T^q\).
+The lower bound follows from monotonicity of moment norms.
+The constants are large but absolute.
+
+Let \(\eta=2^{-12}\). The two reciprocal-size tests and the sifting
+failure test jointly exclude at most \(3/4\) of \(\Prb_q\), as in
+the front end. Thus \(\E_{\Prb_q}\min_e\mathrm{tail}_e\le\eta T/8\)
+is sufficient to select \emph{one} tuple meeting all four tests;
+the self-energy bounds already hold for every dense child at this
+stop. In particular it suffices that, for one sign,
+\[
+ R_q\,\Prb_{\mathsf Q_e}\{g_{1,\mathbf u}^e>KT\}\le\eta/8 .
+\]
+A weaker-than-power-moment route is
+\(\E_{\mathsf Q_e}\log_+(g_{1,\mathbf u}^e/T)=o(\log L)\)
+uniformly at large \(L\): Markov with \(K=L^\eps\) works for any
+fixed \(\eps>0\). The proven bound \(R_q=O_q(1)\) alone does
+\emph{not} bound this one-more-coordinate conditional occupancy.
+The bound \(1/(aT)\le e^L\) covers bounded \(L\) by changing \(C_0\).
+
+\begin{proposition}[A weaker, pair-normalized selection test]\label{prop:protected}
+One need not pay the extra factor of codegree in \(\mathsf Q_e\).
+Draw a pair \(x,y\) with weights \(h(x-y)^q\) on the terminal
+parents. Given this pair draw \(q\) independent uniform shifts
+in \((x-A')\cap(y-A')\), producing the legitimate tuple \(\mathbf u\).
+Draw an extra center \(z\) independently, uniformly in
+\(J_e(x,y)=(x+eA')\cap(y+eA')\). If, for either fixed sign \(e\),
+\[
+ \E\left[\ind_{\{h(x-y)\ge t_0\}}
+       \big(1-KT/g^e_{1,\mathbf u}(z)\big)_+\right]\le \eta/8,
+ \qquad t_0=(1-2^{-10})T ,
+\]
+then a dense, self-energy-controlled sifted tuple has
+\(\E\min(g_1,KT)g_2\ge(1-3/2048)T\). This is sufficient for both
+conditional descents. The singular case of an empty intersection
+has zero probability because \(q>0\).
+\end{proposition}
+\begin{proof}
+Given the tuple its endpoints are independent uniform on \(D_1,D_2\).
+The conditional expectation of the displayed integrand is a loss
+\(\ell(\mathbf u)\). For each pair its physical contribution to
+the raw score is \(h(x-y)=|J_e(x,y)|/(na^2)\). Clipping multiplies
+that contribution by the uniform mean on \(J_e(x,y)\) of
+\(\min(1,KT/g_1^e)\); the denominator is positive on this intersection.
+Lower-bound the codegree by \(t_0\) on the good pairs and omit the
+others. The retained score is at least
+\[
+       t_0[1-\Prb_{D_1,D_2}(\mathrm{bad})-\ell(\mathbf u)] .
+\]
+The two size tests and the sifting-failure test cost at most \(3/4\)
+in probability. Markov gives a simultaneous witness with
+\(\ell\le\eta\) and failure at most \(\eta\). Now
+\((1-2^{-10})(1-2\eta)\ge1-3/2048\). The expected minimum of
+the two \emph{conditional} losses also suffices if the sign is
+selected after observing the tuple.
+\end{proof}
+For \(e=-1\) this test is a leave-one-out statistic: conditional on
+the pair, all \(q+1\) shifts are iid. Omit a uniform index \(j\);
+if \(v\) and \(v_{-j}\) are the densities of the first child's
+intersection with all shifts and with all but \(j\), respectively,
+the loss integrand on the good pairs is \((1-aKTv_{-j}/v)_+\).
+It is the pair law with exponent \(q\), \emph{not} \(q+1\), in
+this experiment. On a good pair the probability that the extra
+shift repeats one of the first \(q\) is at most \(q/(na^2 t_0)\).
+The test never charges more than one per pair, even when a rare
+pair has enormous codegree and raw tail. We have no uniform bound
+on the number of unplanted, crowded completions in this test.
+
+\begin{proposition}[Refining a heavy tail with the same shift]\label{prop:child}
+Suppose a final sift satisfies the size tests and has bad-difference
+probability at most \(b_0=2^{-32}\). In orientation \(e=-1\), if
+\(\E(g_1-KT)_+g_2>\eta T\), there is an additional legitimate common
+shift \(y\) retaining fractions \(>aKT\) and \(\ge a\eta T/4\)
+of the two children respectively, with new bad-difference probability
+\(\le 4b_0/\eta\le2^{-12}\). Both new witnesses still satisfy
+\eqref{eq:self} and the required \(e^{-O(L^2)}\) density lower bounds.
+Alternatively the two retention fractions can be chosen comparable
+within a factor \(4096/\eta\), with the second at least \(a\eta T/8\).
+\end{proposition}
+\begin{proof}
+Form \(E_i(y)=D_i\cap(A'+y)\), let \(b_y\) be the fraction of bad
+ordered pairs in their product (zero for empty products). By counting
+the same pairs as in \eqref{eq:moment},
+\[
+ \E_y g_1g_2 b_y
+   =\E_{D_1,D_2} h(d_1-d_2)\ind_{\rm bad}\le b_0 T .
+\]
+The part of the tail with \(g_2<\eta T/4\) is at most \(\eta T/4\)
+since \(\E g_1=1\). The part where \(b_y>4b_0/\eta\) is at most
+\(\eta T/4\) by the preceding inequality. Consequently the remaining
+set of \(y\) with \(g_1>KT\) carries \(g_1g_2\)-mass \(>\eta T/2\).
+The retention fractions are \(a g_i(y)\). Since \(aT=\alpha's\),
+the retained fractions of the original parents exceed the
+\(2^{-20}b^{q+1}\) stopping cutoff. Thus even the self-energy caps
+survive this particular adaptive choice. The set of eligible shifts
+has absolute density at least \(a^2\eta T/2\), using \(g_i\le1/a\).
+For the comparable version, discard \(g_2<\eta T/8\) and either
+inequality \(g_i<(\eta/4096)g_{3-i}\). The first costs at most
+\(\eta T/8\); each imbalance costs at most \(\eta T/16\) by
+\eqref{eq:self}. With the same failure test there is again
+\(>\eta T/2\) mass available and both children meet the stopping
+cutoff.
+\end{proof}
+This yields a genuine extra witness, not a Bohr set. The saving
+\(\log K\) in the first survival charge is not a saving of a power
+of \(L\). Repeated choices would have to account for the growth in
+failure probability and cumulative sizes. In the reflected orientation
+every \emph{planted} distinct old shift itself satisfies
+\(g_1=g_2=1/a\); \(j\) such sites contribute
+\(j(1/a-KT)_+/(n a)\). The other orientation need not have
+these spikes. Conversely, if only zero is a good difference, the
+near-certain success forces \(D_1,D_2\) to be the same singleton;
+then \eqref{eq:self} gives \(1/a\le256T\), so \(K=256\) suffices.
+Neither example settles the general selection test. In particular a
+Singer difference set tested only against unrestricted second moments
+is not a counterexample to the terminal-parent assertion.
+
+\section{Converting spikes to usable gains}
+\begin{proposition}[A high band]\label{prop:band}
+Let \(h_0\ge1\), \(Z=\{h_0T\le g_1<2h_0T\}\), and suppose
+\(\E\ind_Zg_1g_2\ge\delta T\), \(0<\delta\le1\).
+There is a regular Bohr refinement on which a translate of \(A'\)
+has normalized peak at least \(c\delta h_0T\), adding rank
+\[
+            O\big(L^3(h_0/\delta)\log^2(2/\delta)\big).
+\]
+Writing the last bound without its constant as \(J\), the width is
+\(\gg \rho_7\delta/(d^2J)\). This yields an actual increment when
+\(\delta h_0 s\) exceeds a sufficiently large absolute constant.
+\end{proposition}
+\begin{proof}
+Let \(z=\mu(Z)\), \(p_Z=\E\ind_Z g_2\). Then
+\(\delta/(2h_0)\le p_Z\), and \(h_0^2T z\le256\) by
+\(\|g_1\|_2^2\le256T\). Hence \(p_Z/z\ge\delta h_0T/512\).
+Test \(\ind_Z\) with \(D_2,A'\) as in the clipping argument.
+Use \(k=\lceil C\log(2/\delta)\rceil\), \(\lambda=c\sqrt{p_Z}/k\).
+The loss at the anchor is at most \(p_Z/4\) and the log-price is
+\(O(k^2L^3/p_Z)\le O(J)\). The signal now is
+\(Q_Y*g_2*\mu_{-Z}(0)\ge3p_Z/(4z)\).
+Its unsmoothed absolute Fourier budget is at most
+\(\|g_2\|_2\|\mu_Z\|_2\le16\sqrt{T/z}\), at most
+\((512/\delta)(p_Z/z)\) by the same two area inequalities.
+Use Lemma~\ref{lem:chang} on \(\spec_{1/2}(Y)\) to accuracy
+\(c\delta\), and the \(2k\)-th power off the spectrum. Less than
+\(p_Z/(4z)\) is lost; all remaining kernels are probabilities.
+\end{proof}
+The band result can be applied without higher moments. A large
+positive cross-tail gives a band of positive mass, but dyadic
+pigeonholing alone can give \(\delta\) as small as \(c/L\) and
+\(h_0\) exponential in \(L\). One must not replace the displayed
+price by a polynomial in \(\log h_0\).
+
+For well-loaded bands there is a stronger \emph{amortized} version.
+If \(\delta h_0\ge 2^{12}\), the rank per unit of actual log gain is
+\[
+        O\big(L^2(h_0/\delta)\,J^2\log^2(2J/\delta)\big),
+        \qquad J=2+\lceil\log_2(8P+16)\rceil .
+\]
+To see this, run the peak descent with fixed test \(\ind_Z\).
+The initial hit is \(p_Z\); after arbitrary smoothing of \(f_0\)
+the Fourier budget is still at most \(512p_Z/\delta\).
+At each stage use \(k=\lceil C\log(2J/\delta)\rceil\),
+\(\lambda=c\sqrt{p_Z}/(kJ)\), and Fourier precision \(c\delta/J\).
+As long as the hit is at least \(b p_Z\), \(1/2\le b\le1\),
+the root estimate leaves at least \((b-c'/J)p_Z\): its lower
+bound \((\sqrt{R+\lambda^2}-Ck\lambda)_+^2-\lambda^2\) is
+nondecreasing in \(R\), so use \(R=b p_Z\) even if the actual
+anchor is much larger. The Fourier smoothing costs another
+\(O(c/J)p_Z\). Choose \(c\) small and retain \(p_Z/2\) for \(J\)
+rounds. Every subsequent peak is therefore at least
+\(p_Z/(2z)\ge\delta h_0T/1024\), giving a positive log gain
+comparable to \(m_{i+1}\). The comparable-peak stopping rule
+and \(p_Z\ge\delta/(2h_0)\) give the displayed price. In
+particular, a single affordable band can suffice irrespective
+of what happens above it; the large-tail branch does not always
+require an upper bound on the \emph{total} discarded mass.
+
+\begin{proposition}[Productive sampled columns]\label{prop:columns}
+For an original terminal \(q\)-sift and any band \(Z\) as in
+Proposition~\ref{prop:band} let \(r(d)=\Prb_{v\in eA'}(v+d\in Z)\).
+In \(D_2\) retain the \(m=\lceil 2^{-18}b|D_2|\rceil\) largest
+values of \(r\), where \(b=\min(1/2,\alpha')\) as in the stop.
+Call their mean \(\theta\), put \(p_Z=\E_{D_2}r\) and
+\(\chi=\min(1,h_0\theta)\). If \(h_0^2\theta\ge4096\), a step
+of relative gain at least \((1-2^{-11})s h_0^2\theta/512\)
+has new rank per unit log gain
+\[
+           O\big(L^2\theta^{-1} J^2\log^2(2J/\chi)\big).
+\]
+In particular this can succeed on an arbitrarily high band even
+when global cross-tail control fails. A directly checkable lower bound is
+\[
+         \theta\ \ge\
+       \frac{\E_{D_2}r(d)^2}{p_Z+m/|D_2|}.
+\]
+The numerator counts two independent draws of \(v\) hitting the band
+about the \emph{same} sampled endpoint \(d\).
+\end{proposition}
+\begin{proof}
+The retained set \(D_*\) still has at least \(2^{-20}b^{q+1}\) of
+the terminal parent (before the final sift). Its relative log-density
+loss in the narrow scope is \(O(L^2)\), and, crucially,
+\(\|\mu_{eA'}*\mu_{D_*}\|_2^2\le256T\) by the hereditary stop.
+This would not follow at the same price from the energy bound on
+\(D_2\) alone. There is no need to re-prove the difference level
+test for the selected columns: the new signal is their own hit
+\(\theta\) on \(Z\).
+
+Since \(z\le256/(h_0^2T)\), the absolute Fourier budget for the
+indicator hit is at most \(16\sqrt{Tz}\le256/h_0\), hence at most
+\(256\theta/\chi\). Use the preceding comparable-peak descent
+with \(D_*\) sampled, starting with \(f_0=\mu_{eA'}\):
+\(k=\lceil C\log(2J/\chi)\rceil,\ \lambda=c\sqrt{\theta}/(kJ)\),
+and precision \(c\chi/J\) on the half-spectrum.
+Each inner step builds its candidates on the original \(B^7\).
+At most half the hit is lost, so every subsequent peak is at least
+\(\theta/(2z)\ge h_0^2\theta T/512\).
+The rank at the chosen comparable-peak index is
+\(O(L^2 m_i k^2 J^2/\theta)\), with \(m_i\ll g\);
+the width is at least \(c\rho_7\chi/[Jd^2(1+CL^2m_i k^2J^2/\theta)]\).
+Finally \(r\le\theta\) outside the top slice, and \(r^2\le r\)
+on it, giving \(\E r^2\le\theta(p_Z+(m/|D_2|)(1-\theta))\).
+\end{proof}
+For example, if at each hard step either the protected-hit test works
+with \(K\ll P^{1-\delta_0}\), or a band in
+Proposition~\ref{prop:columns} has \(\theta\gg P^{-1+\delta_0}\)
+and \(h_0^2\theta\ge4096\), then the terminal cost is
+\(O(P^{5-\delta_0}\log^5(2P))\), sufficient for a pure \(1/5\)
+for fixed \(0<\delta_0<1\). This disjunction is a sufficient
+condition, \emph{not} a theorem about all hard inputs: the sampled
+endpoint degrees could remain uniformly small on every useful band.
+
+There is also a way to make very large spikes yield a gain at the
+old quartic rank \emph{without} sampling a rare band. Choose the
+full-spectrum \(V_0\) of Lemma~\ref{lem:two} and define
+\[
+ g_1^\star=\mu_{V_0}*Q_X*g_1,\qquad
+ H_*=\max(1,\|g_1^\star\|_\infty/T).
+\]
+Its support is in a translate of \((B^1)_{1+30c/d}\). The already
+used \(V_0\) costs nothing if it occurs only in a test. It is
+charged as a rank cost only if we actually choose it for the next
+ambient. By \eqref{eq:signal}, \(\E g_1^\star g_2\ge(1-22/16384)T\):
+the additional loss is at most \((2^{-23}+2^{1-28})256T<T/16384\).
+The total Fourier budget and self-energy bounds do not increase.
+Moreover \(\|\mu_{A'}*\mu_{V_0}\|_\infty\ge\|g_1^\star\|_\infty\).
+Thus a large \emph{smoothed} spike does imply a density gain on
+\(V_0\); the same implication for an arbitrary raw spike is invalid.
+Conversely, if its cross-tail is small, clip \(g_1^\star\) rather
+than \(g_1\). The support after averaging over \(D_2\) is still of
+size \(\le2|B^1|\). Losses \(2^{-12}T\) and \(2^{-14}T\) in (A)
+leave at least \((1-2^{-9})T\), and the extra smoothing factors
+only decrease the Fourier magnitudes. One can therefore build a
+\emph{different}, cheap candidate without carrying forward any
+of \(V_0\)'s new characters.
+
+\begin{corollary}[An instance-dependent price]\label{cor:amort}
+Let \(P=2+\log(1/\alpha_0)\). At a hard step \(j\), let \(K_j\ge1\)
+be the least admissible cap for \eqref{eq:tail} with
+\(g_1^\star,g_2\) (it exists in a finite group); set
+\[
+    \cost_j=\min\left\{P,\ K_j,\ \frac{P\log P}{1+\log H_{*,j}},
+        \frac{K_j\log^3(2P)[\log\log(16P)]^2}{P}\right\}.
+\]
+Set \(\cost_j=1\) for direct increments. A path can be chosen with
+\[
+        \log n\ \ll\ P^4\left(1+\sum_j g_j\cost_j\right)
+\]
+for any AP-free starting set in the whole odd cyclic group, with
+\(g_j\) the actual log gains on the chosen path. In particular a
+gain-weighted sum \(O(P^{1+\eps})\) would give the conclusion of
+Theorem~\ref{th:conditional}.
+\end{corollary}
+\begin{proof}
+Choose the option certifying the least price, breaking ties arbitrarily.
+The phase-II alternatives give
+\(\Delta d_j\,\log P\ll P^4g_j\). If \(K_j\le P\), the clipped
+two-price choice gives \(\Delta d_j\,\log P\ll K_jP^3g_j\):
+use \(\log P\ll\sqrt P\) on the cheap branch, and the amplified
+gain on the other. The full candidate itself gives
+\(g_j\gg 1+\log H_{*,j}\) by the retained signal and the maximum
+bound, at \(\Delta d_j=O(P^4)\).
+Finally Theorem~\ref{th:descent}'s inner loop works with
+\(\phi=\min(g_1^\star/(K_jT),1)\): its mean, \(L^2\) bound, support
+size, and initial clipped score have precisely the margins used there
+(at worst \(KR_0(0)\ge1-26/16384\)). This gives the last price;
+it need only be used for \(K_j\le P^2\), otherwise the first price
+is better up to an absolute constant. In each selected option the
+width charge is \(O(g_j\log(2dP))\). All ranks are polynomial in
+\(P\) since \(\cost_j\le P\); apply the same stopping and volume
+argument as before. For example, smoothed caps \(O(P^\eps)\) or
+\(\log H_*\gg P^{1-\eps}\log P\) at each hard step suffice.
+No exclusion of the intermediate regime follows from current estimates.
+\end{proof}
+
+\section{Audit trail and verification boundary}
+\begin{itemize}
+\item The preceding arguments use the nested output in the \emph{proof}
+of Proposition 4.2 of \cite{rag}, not a rank improvement obtained by
+substitution in its stated conclusion. Constants in the front end may
+be absolute and smaller/larger than suggested in the source.
+The \(O(c/d)\) enlargement, both reflected cross terms, and the
+autocorrelation at unbalancing are explicit above.
+\item The bounded-test argument is for normalized probability
+averages. Symmetric differences avoid an unjustified assertion
+that a translated almost-period set stays in the old scope.
+Local spectrum control was rederived for the actual definition of
+regularity. Strictly nested dilates share a carrier; mere inclusion
+of point sets does not establish that fact.
+\item This manuscript preserves the
+\href{https://github.com/PedroFilipeCruz/open-math-agents/tree/322776e6200eb4b51079bc223be956ced125f320/research}{phase-II commit}.
+The pinned environment is Lean 4.33.1 with the Mathlib revision in
+\href{https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53}{formal-conjectures 9097e2f}.
+\path{WeightedBootstrap.lean} checks the two-sifted Fourier alternative
+on actual finite-group characters, the Parseval-to-peak transfer and
+rank/width ledgers. \path{AdaptiveSifting.lean} checks the actual
+finite-set tuple count, reflection of the extra coordinate, cancellation
+of the collision weights, a four-test selection principle, the
+pair-protected floor, the productive-column second-moment inequality, the
+heavy-tail refinement inequality, standardized RMS-to-root transfer,
+square-root chaining, band inequalities, the clipped Fourier budget,
+the comparable-peak stopping rule and conditional accounting.
+These are not axiomatized surrogate solutions to the event target.
+The Bohr extraction, Riesz product, probabilistic sampling, and their
+assembly into Theorems~\ref{th:integer}, \ref{th:conditional}, and
+\ref{th:descent} remain ordinary proofs here, not end-to-end Lean results.
+To reproduce, use the pinned Mathlib object directories on
+\texttt{LEAN\_PATH}, plus a new output directory. In the directory
+containing the two Lean files, run the following for each module
+\texttt{M}, first \texttt{WeightedBootstrap}, then \texttt{AdaptiveSifting}:
+\texttt{lean +leanprover/lean4:v4.33.1 -j 2 -DwarningAsError=true
+-o OUT/M.olean M.lean}, substituting the output path and module name.
+Audit e.g.\ \path{Erdos142Adaptive.clipped_fourier_budget} and
+\path{Erdos142Adaptive.tuple_count} using \texttt{\#print axioms}.
+\item This is a self-audit, not an independent review. The event's
+general-target partition sum enumerates the feasible sets; it is not
+used as a growth formula. We checked current event boards, the
+version of \cite{rag}, and the indexed citing records (28 November
+2026). Morris--Ortega--Ru\'e \cite{mor} count admissible sets; Sabatini
+\cite{sab} transfers bounds to other finite groups. Neither supplies
+a stronger integer three-term estimate identified by this search.
+Recent team lower bounds and finite four-point constraints are distinct
+from the three-term upper-bound argument. No exhaustive priority
+search or validation by those authors is asserted.
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{km} Z. Kelley and R. Meka,
+Strong bounds for 3-progressions, \emph{FOCS} (2023),
+\href{https://arxiv.org/abs/2302.05537}{arXiv:2302.05537}.
+\bibitem{bs23} T. F. Bloom and O. Sisask,
+An improvement to the Kelley--Meka bounds on three-term arithmetic progressions,
+\href{https://arxiv.org/abs/2309.02353}{arXiv:2309.02353}.
+\bibitem{rag} R. Raghavan, Improved bounds for 3-progressions,
+\href{https://arxiv.org/html/2603.27045v3}{arXiv:2603.27045v3}, May 2026.
+\bibitem{ss} T. Schoen and O. Sisask, Roth's theorem for four variables and additive
+structures in sums of sparse sets, \emph{Forum Math. Sigma} 4 (2016), e5,
+\href{https://arxiv.org/pdf/1408.2568}{arXiv:1408.2568}.
+\bibitem{bs19} T. F. Bloom and O. Sisask, Logarithmic bounds for Roth's theorem via
+almost-periodicity, \emph{Discrete Analysis} 2019:4,
+\href{https://arxiv.org/abs/1810.12791}{arXiv:1810.12791}.
+\bibitem{mor} P. Morris, M. Ortega and J. Ru\'e, Counting subsets of integers free
+of arithmetic configurations, \href{https://arxiv.org/abs/2607.17746}{arXiv:2607.17746}.
+\bibitem{sab} L. Sabatini, Progression-free sets in class 2 and arbitrary finite groups,
+\href{https://arxiv.org/abs/2611.14464}{arXiv:2611.14464}.
+\end{thebibliography}
+\end{document}
