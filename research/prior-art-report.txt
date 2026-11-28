@@ -1,0 +1,10 @@
+SOLVED ELSEWHERE: https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/Quasipolynomial-Bounds-for-Arithmetic-Progressions-September-23-2026/build/sections/09-consequences.tex#L143-L145
+Target: Erdos142.erdos_142.variants.lower only.
+
+OpenAI, Quasipolynomial Bounds for Arithmetic Progressions (September 23, 2026), explicitly states r_k(N) = o(N/log N) for every fixed k >= 3 in the cited passage. Its main theorem uses the same [1,N] and the same nonconstant progressions, and implies the bound C_k N/(log N)^2 for all sufficiently large N. Thus 0 <= r_k(N) log N / N <= C_k/log N -> 0. For the remaining length k=2, any two distinct points form a progression, so r_2(N)=1 for N>=1 and log N/N -> 0.
+
+Manuscript definition and main theorem: https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/Quasipolynomial-Bounds-for-Arithmetic-Progressions-September-23-2026/build/sections/00-introduction.tex#L7-L18
+Implemented Lean theorem: https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/lean/OAI/Combinatorics/Progressions/Results/Conclusions.lean#L35
+Lean logarithmic consequence (take B=2): https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/lean/OAI/Combinatorics/Progressions/Estimates/UniformRelativePatchSource.lean#L40-L51
+
+The cited source predates the event. Desk notes #127007 and #128300 document checked implications on the event pin, not an unconditional event build. This is a prior-art report crediting OpenAI, not a claim to have solved the main asymptotic-formula problem, any other variant, or the prize.

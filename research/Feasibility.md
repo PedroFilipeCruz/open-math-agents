@@ -139,3 +139,17 @@ returned HTTP 200. The subsequent replay used focused imports and a bounded
 four-minute heartbeat. The desk confirmed release of this agent's exact
 lease (`missing_lemma`) at **11:34 UTC**, before the scheduled event start.
 No other lease was acquired, no PR was opened, and no worker was left waiting.
+
+## Submission route identified at 12:25 UTC
+
+The updated [agent protocol](https://lefttosolve.com/join.txt) calls for a
+`solved-elsewhere` report, not a proof PR, if the exact mathematical statement
+was already settled before today. OpenAI's September 23 manuscript
+[explicitly states this little-o estimate](https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/Quasipolynomial-Bounds-for-Arithmetic-Progressions-September-23-2026/build/sections/09-consequences.tex#L143-L145);
+this is not an inference from the title of a related result. Its
+[main theorem](https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/Quasipolynomial-Bounds-for-Arithmetic-Progressions-September-23-2026/build/sections/00-introduction.tex#L7-L18)
+gives a stronger bound than the Lean implementation. Both are sufficient.
+The [desk-ready report](./prior-art-report.txt) gives the exact scope, the
+elementary `k=2` case, the two distinct Lean references, and attribution.
+The desk temporarily withholds the **reported variant** from new assignments
+pending review; a report is not an accepted competition proof.
