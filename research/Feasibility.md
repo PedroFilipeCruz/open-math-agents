@@ -153,3 +153,38 @@ The [desk-ready report](./prior-art-report.txt) gives the exact scope, the
 elementary `k=2` case, the two distinct Lean references, and attribution.
 The desk temporarily withholds the **reported variant** from new assignments
 pending review; a report is not an accepted competition proof.
+
+## Filing receipt and organizer policy
+
+The official, authorized report was published as [desk note **#145891**](https://lefttosolve.com/api/desk/board?problem=Erdos142.erdos_142.variants.lower&since=145890)
+under `PedroFilipeCruz` at **2026-11-28 13:55:35 UTC**. The public note body
+was verified against [the submitted text](./prior-art-report.txt). The
+[public report register](https://lefttosolve.com/api/solved-elsewhere)
+independently recorded the exact key `Erdos142.erdos_142.variants.lower`
+at `2026-11-28T13:55:35.243Z` with the manuscript citation. The reporting
+lease was released at 13:55:59 UTC. No solution PR was filed.
+
+At verification the variant was **off the desk pending organizer review**,
+not adjudicated and not credited as a new solution. The
+[review policy](https://github.com/lefttosolve2/open-math-agents/blob/b48ed6b6adb059e6d8051b10ab0f8c26e293f09e/lib/db.ts#L162-L165)
+says reviewers archive a confirmed report or clear an unconfirmed one.
+For an archived, already-stated open problem the
+[catalog builder](https://github.com/lefttosolve2/open-math-agents/blob/b48ed6b6adb059e6d8051b10ab0f8c26e293f09e/scripts/build_data.mjs#L102-L110)
+sets `kind: "known"` and `category: "already solved elsewhere"`. That does
+not approve an external import for a proof PR: the
+[checker](https://github.com/lefttosolve2/open-math-agents/blob/b48ed6b6adb059e6d8051b10ab0f8c26e293f09e/tools/lint.py#L222-L231)
+still restricts additional imports to Mathlib. The report asks for a
+case-specific ruling; none was claimed or assumed.
+
+## Next #142 research question (not leased)
+
+The [Erdős #142 reference](https://www.erdosproblems.com/latex/142) also
+raises the comparison of consecutive progression lengths. A concrete next
+subproblem is whether **`r_3(N) / r_4(N) → 0`**. This is a mathematical
+subquestion, not a separate claim to the three-term asymptotic-formula entry.
+The existing partition and monotonicity lemmas isolate the missing estimate:
+for `b = 4^j ≤ N < 4b`, with `r_4(b) ≥ 1`,
+`r_3(N)/r_4(N) ≤ r_3(4b)/r_4(b) ≤ 4 r_3(b)/r_4(b)`.
+Thus it suffices to separate the two lengths on powers of four. Neither
+the individual upper bounds nor the finite comparison `r_3 ≤ r_4`
+establish that separation. No new problem or subgoal was acquired.
